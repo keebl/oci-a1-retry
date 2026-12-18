@@ -37,6 +37,6 @@ for s in 2:12 1:6; do
     --subnet-id "$SUBNET" --assign-public-ip true \
     --ssh-authorized-keys-file "$STATE/key.pub" --query 'data.id' --raw-output 2>&1) \
     && stop "launched $o OCPU/$m GB: $out"
-  grep -qi capacity <<<"$out" && { log "no capacity for $o/$m"; continue; }
+  grep -qiE "capacity|TooManyRequests" <<<"$out" && { log "no capacity for $o/$m"; continue; }
   log "unexpected error: $out"; exit 0
 done
