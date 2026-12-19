@@ -8,7 +8,9 @@ NAME=evetrademanager
 SSH_PUBKEY='ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAPRIwgJhj787Xl7Z5NUnLVQP6yBorVnX661bEw9Bmzd evetrademanager-oracle'
 STATE=/var/lib/a1-retry; mkdir -p "$STATE"
 log() { echo "$(date -u +%FT%TZ) $*"; }
-stop() { log "stopping: $*"; systemctl disable --now a1-retry.timer; exit 0; }
+[[ -f /etc/a1-retry.env ]] && . /etc/a1-retry.env
+notify() { [[ -n "${NTFY_TOPIC:-}" ]] && curl -fsS -m 10 -H "Title: Oracle A1" -d "$*" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null || true; }
+stop() { log "stopping: $*"; notify "$*"; systemctl disable --now a1-retry.timer; exit 0; }
 
 [[ -f $STATE/start ]] || date +%s > "$STATE/start"
 (( $(date +%s) - $(cat "$STATE/start") > 14*86400 )) && stop "gave up after 14 days"
