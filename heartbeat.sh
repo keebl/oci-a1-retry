@@ -9,7 +9,7 @@ disk=$(df -h / | awk 'NR==2{print $5}')
 load=$(cut -d' ' -f1 /proc/loadavg)
 msg="host=$h mem=$mem swap=$swap disk=$disk load=$load"
 for u in a1-retry.timer etm etm-collect caddy; do
-  systemctl list-unit-files "$u*" --no-legend 2>/dev/null | grep -q . || continue
+  systemctl cat "$u" >/dev/null 2>&1 || continue
   st=$(systemctl is-active "$u"); msg="$msg $u=$st"
   [[ $u == etm-collect ]] && msg="$msg collect_errors_1h=$(journalctl -u etm-collect --since -1h --no-pager -q 2>/dev/null | grep -c 'requests failed')"
 done
