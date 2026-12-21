@@ -18,11 +18,11 @@ StandardError=append:/var/log/a1-retry.log
 U
 cat > /etc/systemd/system/a1-retry.timer <<'U'
 [Unit]
-Description=Every 30 minutes
+Description=Every minute
 [Timer]
 OnBootSec=3min
-OnUnitActiveSec=30min
-RandomizedDelaySec=120
+OnUnitActiveSec=1min
+RandomizedDelaySec=10
 [Install]
 WantedBy=timers.target
 U
