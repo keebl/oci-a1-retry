@@ -22,19 +22,26 @@ else
     --query 'data.statements' >/dev/null && echo "== Quota always-free-guard created"
 fi
 
-bid=$(oci budgets budget list -c "$TEN" --all --query 'data[?"display-name"==`free-guard`].id | [0]' --raw-output 2>/dev/null || true)
-if [[ -n $bid && $bid != null ]]; then
-  echo "== Budget free-guard exists already"
-else
-  read -rp "E-mail for the cost alert: " mail
+# (an empty query prints a text line, so only trust real OCIDs)
+bid=$(oci budgets budget list -c "$TEN" --all --query 'data[?"display-name"==`free-guard`].id | [0]' --raw-output 2>/dev/null | grep '^ocid' || true)
+if [[ -z $bid ]]; then
   bid=$(oci budgets budget create -c "$TEN" --amount 1 --reset-period MONTHLY \
     --target-type COMPARTMENT --targets "[\"$TEN\"]" --display-name free-guard \
     --query data.id --raw-output)
+  echo "== Budget free-guard created"
+else
+  echo "== Budget free-guard exists"
+fi
+if oci budgets alert-rule list --budget-id "$bid" --all --query 'data[].id' --raw-output 2>/dev/null | grep -q ocid; then
+  echo "== Alert rule exists:"
+else
+  read -rp "E-mail for the cost alert: " mail
   oci budgets alert-rule create --budget-id "$bid" --type ACTUAL --threshold 1 \
     --threshold-type PERCENTAGE --recipients "$mail" --display-name first-cent \
     --message "Oracle Cloud is charging money. Check Billing > Cost Analysis." >/dev/null
-  echo "== Budget free-guard + e-mail alert created"
+  echo "== Alert rule created:"
 fi
+oci budgets alert-rule list --budget-id "$bid" --all --query 'data[].[threshold,"threshold-type",recipients]' --output table
 echo "== Done. Quota statements:"
 qid=$(oci limits quota list -c "$TEN" --all --query 'data[?name==`always-free-guard`].id | [0]' --raw-output)
 oci limits quota get --quota-id "$qid" --query 'data.statements' --output table
