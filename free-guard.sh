@@ -18,7 +18,7 @@ if oci limits quota list -c "$TEN" --all --query 'data[?name==`always-free-guard
 else
   oci limits quota create -c "$TEN" --name always-free-guard \
     --description "Block everything beyond the Always Free amounts" \
-    --statements '["zero compute-core quotas in tenancy","set compute-core quota standard-a1-core-count to 2 in tenancy","zero compute-memory quotas in tenancy","set compute-memory quota standard-a1-memory-count to 12 in tenancy","set block-storage quota total-storage-gb to 200 in tenancy"]' \
+    --statements '["zero compute-core quotas in tenancy","set compute-core quota standard-a1-core-count to 2 in tenancy","set compute-core quota standard-a1-core-regional-count to 2 in tenancy","zero compute-memory quotas in tenancy","set compute-memory quota standard-a1-memory-count to 12 in tenancy","set compute-memory quota standard-a1-memory-regional-count to 12 in tenancy","set block-storage quota total-storage-gb to 200 in tenancy"]' \
     --query 'data.statements' >/dev/null && echo "== Quota always-free-guard created"
 fi
 
